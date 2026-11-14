@@ -1,0 +1,56 @@
+{% extends "base.html.j2" %}
+{% block style %}
+.safe { align-items: center; text-align: center; }
+header { display: flex; flex-direction: column; align-items: center; gap: 26px; width: 100%; }
+.kicker {
+  display: inline-flex; gap: 18px; align-items: center;
+  font-size: 30px; color: var(--muted); padding: 14px 30px;
+  border: 3px solid var(--rule); border-radius: 999px;
+}
+.kicker b { color: var(--text); font-weight: inherit; }
+h1 {
+  font-size: calc(var(--ds) * 128px); line-height: 0.92; max-width: 900px;
+  color: var(--text); text-wrap: balance;
+}
+.range { font-size: 40px; font-weight: var(--body-bold); color: var(--highlight); letter-spacing: 0.01em; }
+.fit-box { width: 100%; justify-content: center; padding: 56px 0 40px; gap: calc(var(--s) * 50px); }
+.event { display: flex; flex-direction: column; align-items: center; gap: calc(var(--s) * 16px); }
+.when {
+  font-size: max(var(--min), calc(var(--s) * 30px));
+  background: var(--accent); color: var(--on-accent);
+  padding: 0.32em 0.8em 0.28em; border-radius: 999px; white-space: nowrap;
+}
+.title {
+  font-size: max(44px, calc(var(--s) * var(--ds) * 66px)); line-height: 1.02; max-width: 920px;
+}
+.where { font-size: max(var(--min), calc(var(--s) * 32px)); color: var(--muted); max-width: 860px; line-height: 1.25; }
+.event + .event::before {
+  content: ""; display: block; width: 72px; height: 6px; border-radius: 3px;
+  background: var(--accent2); margin: 0 auto calc(var(--s) * 34px);
+}
+footer {
+  display: flex; justify-content: center; gap: 22px; align-items: center;
+  font-size: 28px; color: var(--muted);
+}
+footer .page { color: var(--text); }
+{% endblock %}
+{% block content %}
+<header>
+  <div class="kicker label" data-text="kicker"><b>{{ cfg.BRAND_NAME }}</b><span>·</span><span>{{ t.week }} {{ week }}</span></div>
+  <h1 class="display" data-text="heading">{{ heading }}</h1>
+  <div class="range" data-text="range">{{ week_range }}</div>
+</header>
+<section class="fit-box" data-fit-box>
+  {% for e in items %}
+  <article class="event">
+    <div class="when label" data-text="when">{{ e.weekday }} {{ e.date }} · {{ e.time_label }}</div>
+    <div class="title display wrap" data-text="title">{{ e.title | nobreak }}</div>
+    {% if e.location %}<div class="where wrap" data-text="location">{{ e.location | nobreak }}</div>{% endif %}
+  </article>
+  {% endfor %}
+</section>
+<footer class="label">
+  <span data-text="brand">{{ cfg.BRAND_URL }}</span>
+  {% if page_label %}<span>·</span><span class="page" data-text="page">{{ page_label }}</span>{% endif %}
+</footer>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html.j2" %}
+{% block style %}
+.masthead {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: 28px; padding-bottom: 16px;
+  border-bottom: 8px solid var(--text);
+  box-shadow: 0 6px 0 var(--bg), 0 9px 0 var(--text);
+}
+.hero { display: flex; align-items: flex-end; gap: 36px; padding: 40px 0 34px; border-bottom: 3px solid var(--text); }
+.number {
+  font-size: calc(var(--ds) * 330px); line-height: 0.74; color: var(--highlight);
+  letter-spacing: -0.05em; margin-left: -8px; flex: none;
+}
+.hero-text { display: flex; flex-direction: column; gap: 18px; padding-bottom: 6px; min-width: 0; }
+.hero-text .kick { font-size: 28px; color: var(--muted); }
+.hero-text h1 { font-size: calc(var(--ds) * 76px); line-height: 0.95; text-wrap: balance; }
+.hero-text .range { font-size: 34px; font-weight: var(--body-bold); }
+.fit-box { justify-content: flex-start; padding-top: calc(var(--s) * 18px); }
+.day { padding: calc(var(--s) * 18px) 0 calc(var(--s) * 12px); }
+.day + .day { border-top: 2px solid var(--rule); }
+.day-head {
+  display: flex; gap: 16px; align-items: baseline;
+  font-size: max(var(--min), calc(var(--s) * 30px)); color: var(--highlight); margin-bottom: calc(var(--s) * 8px);
+}
+.day-head .d { color: var(--muted); }
+.ev { display: grid; grid-template-columns: calc(var(--s) * 118px + 24px) 1fr; padding: calc(var(--s) * 10px) 0; }
+.time { font-size: max(var(--min), calc(var(--s) * 32px)); padding-top: calc(var(--s) * 10px); }
+.title { font-size: max(40px, calc(var(--s) * var(--ds) * 58px)); line-height: 1.02; text-wrap: pretty; }
+.where { font-size: max(var(--min), calc(var(--s) * 30px)); color: var(--muted); margin-top: calc(var(--s) * 6px); line-height: 1.25; }
+footer {
+  display: flex; justify-content: space-between; align-items: baseline;
+  border-top: 3px solid var(--text); padding-top: 20px; font-size: 28px;
+}
+{% endblock %}
+{% block content %}
+<div class="masthead label">
+  <span data-text="brand">{{ cfg.BRAND_NAME }}</span>
+  <span data-text="issue">{{ year }} · {{ t.week_short }} {{ week }}</span>
+</div>
+<div class="hero">
+  <div class="number display" aria-hidden="true">{{ week }}</div>
+  <div class="hero-text">
+    <div class="kick label" data-text="kicker">{{ t.week }} {{ week }}</div>
+    <h1 class="display" data-text="heading">{{ heading }}</h1>
+    <div class="range" data-text="range">{{ week_range }}</div>
+  </div>
+</div>
+<section class="fit-box" data-fit-box>
+  {% for day in days %}
+  <div class="day">
+    <div class="day-head label" data-text="day"><span>{{ day.weekday_long }}</span><span class="d">{{ day.date }}</span></div>
+    {% for e in day["items"] %}
+    <article class="ev">
+      <div class="time label" data-text="time">{{ e.time }}</div>
+      <div>
+        <div class="title display wrap" data-text="title">{{ e.title | nobreak }}</div>
+        {% if e.location %}<div class="where wrap" data-text="location">{{ e.location | nobreak }}</div>{% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</section>
+<footer class="label">
+  <span data-text="url">{{ cfg.BRAND_URL }}</span>
+  <span data-text="page">{{ page_label }}</span>
+</footer>
+{% endblock %}

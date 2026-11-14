@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="{{ lang }}" data-max-scale="{{ max_scale }}">
+<head>
+<meta charset="utf-8">
+<style>
+{{ font_css | safe }}
+:root {
+  --bg: {{ palette.bg }};
+  --surface: {{ palette.surface }};
+  --text: {{ palette.text }};
+  --muted: {{ palette.muted }};
+  --accent: {{ palette.accent }};
+  --accent2: {{ palette.accent2 }};
+  --on-accent: {{ palette.on_accent }};
+  --highlight: {{ palette.highlight }};
+  --rule: color-mix(in srgb, var(--text) 22%, transparent);
+  --display: '{{ typo.display.family }}', serif;
+  --display-weight: {{ typo.display.weight }};
+  --display-case: {{ 'uppercase' if typo.display_upper else 'none' }};
+  --tracking: {{ typo.display_tracking }};
+  --ds: {{ typo.display_scale }};
+  --body: '{{ typo.body.family }}', sans-serif;
+  --body-bold: {{ typo.body_bold.weight }};
+  --label: '{{ typo.label.family }}', monospace;
+  --label-weight: {{ typo.label.weight }};
+  --min: {{ cfg.MIN_FONT_PX }}px;
+  --s: 1;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: {{ cfg.WIDTH }}px; height: {{ cfg.HEIGHT }}px; overflow: hidden; }
+body {
+  position: relative;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--body);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+body.texture-grid {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--text) 7%, transparent) 2px, transparent 2px),
+    linear-gradient(90deg, color-mix(in srgb, var(--text) 7%, transparent) 2px, transparent 2px);
+  background-size: 90px 90px;
+  background-position: -2px -2px;
+}
+body.texture-dots {
+  background-image: radial-gradient(color-mix(in srgb, var(--text) 13%, transparent) 2.5px, transparent 3px);
+  background-size: 40px 40px;
+}
+body.texture-grain::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  opacity: {{ 0.14 if palette.dark else 0.22 }}; mix-blend-mode: {{ 'screen' if palette.dark else 'multiply' }};
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.deco { position: absolute; z-index: 0; pointer-events: none; }
+.deco svg { display: block; width: 100%; height: 100%; }
+.safe {
+  position: absolute; z-index: 2;
+  top: {{ cfg.SAFE_TOP }}px; bottom: {{ cfg.SAFE_BOTTOM }}px;
+  left: {{ cfg.SAFE_SIDE }}px; right: {{ cfg.SAFE_SIDE }}px;
+  display: flex; flex-direction: column;
+}
+.fit-box { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+.display {
+  font-family: var(--display); font-weight: var(--display-weight);
+  letter-spacing: var(--tracking); text-transform: var(--display-case);
+}
+.label { font-family: var(--label); font-weight: var(--label-weight); text-transform: uppercase; letter-spacing: 0.08em; }
+.wrap { overflow-wrap: anywhere; hyphens: auto; text-wrap: balance; }
+.nowrap { white-space: nowrap; }
+{% block style %}{% endblock %}
+</style>
+</head>
+<body class="texture-{{ spec.texture }} layout-{{ spec.layout }}">
+{% for d in decorations %}
+<div class="deco" style="left:{{ d.x }}px;top:{{ d.y }}px;width:{{ d.size }}px;height:{{ d.size }}px;transform:rotate({{ d.rotation }}deg);opacity:{{ d.opacity }};color:var(--{{ d.color }})">{{ d.svg | safe }}</div>
+{% endfor %}
+<main class="safe">
+{% block content %}{% endblock %}
+</main>
+<script>{{ fit_js | safe }}</script>
+</body>
+</html>
